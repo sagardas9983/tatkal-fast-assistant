@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b6d"><link rel="manifest" href="manifest.webmanifest">
+<title>Tatkal Fast Assistant</title>
+<style>
+:root{--blue:#123b6d;--bg:#f3f6fb;--card:#fff;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,sans-serif;color:#172033}
+header{background:linear-gradient(135deg,#123b6d,#1767a5);color:white;padding:24px 18px 28px;border-radius:0 0 22px 22px}
+h1{font-size:24px;margin:0 0 6px}.sub{opacity:.9;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #142c4b12}
+h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--muted);margin:9px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #d6deea;border-radius:10px;font:inherit;background:white}
+button,.btn{border:0;border-radius:11px;padding:12px 14px;background:var(--blue);color:white;font-weight:650;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.secondary{background:#e8eff8;color:var(--blue)}.danger{background:#fff0f0;color:#a52828}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions>*{flex:1}
+.passenger{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:10px 0}
+small,.hint{color:var(--muted);font-size:12px;line-height:1.5}
+.timer{font-size:30px;font-weight:750;color:var(--blue);font-variant-numeric:tabular-nums}
+.notice{background:#fff8e6;border:1px solid #f2d58b;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>🚆 Tatkal Fast Assistant</h1><div class="sub">यात्री की जानकारी सेव करें • बुकिंग की तैयारी जल्दी करें</div></header>
+<main>
+<div class="card">
+<h2>यात्रा की जानकारी</h2>
+<div class="grid">
+<div><label>From स्टेशन</label><input id="from" placeholder="जैसे NDLS"></div>
+<div><label>To स्टेशन</label><input id="to" placeholder="जैसे HWH"></div>
+<div><label>यात्रा की तारीख</label><input id="date" type="date"></div>
+<div><label>ट्रेन नंबर / नाम</label><input id="train" placeholder="ट्रेन नंबर या नाम"></div>
+<div><label>क्लास</label><select id="class"><option>3A</option><option>2A</option><option>SL</option><option>CC</option><option>2S</option><option>1A</option><option>EC</option></select></div>
+<div><label>कोटा</label><select id="quota"><option>Tatkal</option><option>Premium Tatkal</option></select></div>
+</div>
+<div class="actions"><button onclick="saveTrip()">यात्रा सेव करें</button><button class="secondary" onclick="loadTrip()">सेव जानकारी लाएँ</button></div>
+</div>
+<div class="card">
+<h2>यात्री की जानकारी</h2>
+<div id="passengers"></div>
+<div class="actions"><button class="secondary" onclick="addPassenger()">+ यात्री जोड़ें</button><button onclick="savePassengers()">यात्री सेव करें</button></div>
+<small>जानकारी इसी फोन के इस ब्राउज़र में सेव रहती है। साझा फोन पर इसे सेव न करें।</small>
+</div>
+<div class="card">
+<h2>Tatkal समय याद दिलाने वाला</h2>
+<p class="hint">आम तौर पर AC क्लास के लिए यात्रा से एक दिन पहले सुबह 10:00 बजे और non-AC के लिए 11:00 बजे Tatkal खुलता है। तारीख/नियम बदल सकते हैं—IRCTC पर पुष्टि करें।</p>
+<div class="grid">
+<div><label>क्लास प्रकार</label><select id="tatkalType"><option value="10">AC (10:00 AM)</option><option value="11">Non-AC (11:00 AM)</option></select></div>
+<div><label>बुकिंग तारीख</label><input id="bookDate" type="date"></div>
+</div>
+<div class="actions"><button onclick="startTimer()">काउंटडाउन शुरू करें</button></div>
+<div id="timer" class="timer" aria-live="polite">--:--:--</div>
+</div>
+<div class="card">
+<h2>बुकिंग के लिए तैयार करें</h2>
+<p class="hint">यह आपकी जानकारी को एक सारांश में रखता है, ताकि आधिकारिक बुकिंग पेज पर विवरण भरना आसान हो।</p>
+<div class="actions"><button onclick="makeSummary()">बुकिंग सारांश बनाएं</button><button class="secondary" onclick="copySummary()">कॉपी करें</button></div>
+<textarea id="summary" rows="7" style="width:100%;margin-top:10px;padding:12px;border:1px solid #d6deea;border-radius:10px;font:14px system-ui" placeholder="आपका सारांश यहाँ दिखेगा"></textarea>
+<div class="actions"><a class="btn" href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener">Official IRCTC खोलें ↗</a></div>
+</div>
+<div class="notice"><b>ध्यान दें:</b> यह सहायक ऐप है—यह टिकट अपने-आप बुक नहीं करता, CAPTCHA/सुरक्षा जांच को bypass नहीं करता और भुगतान नहीं करता। टिकट और भुगतान केवल आधिकारिक IRCTC पर करें। अपना IRCTC पासवर्ड, OTP या कार्ड जानकारी इस ऐप में न डालें।</div>
+</main><footer>Tatkal Fast Assistant • जानकारी आपके डिवाइस पर सेव होती है</footer>
+<script>
+const $=id=>document.getElementById(id);
+let countInterval=null;
+function passengerHTML(p={name:"",age:"",gender:"Male",berth:"No preference"}) {
+ const wrap=document.createElement('div');wrap.className='passenger';
+ wrap.innerHTML=`<div class="grid"><div><label>पूरा नाम</label><input class="pname" maxlength="50" value="${esc(p.name)}" placeholder="यात्री का नाम"></div><div><label>उम्र</label><input class="page" type="number" min="1" max="120" value="${esc(p.age)}" placeholder="उम्र"></div><div><label>जेंडर</label><select class="pgender"><option ${p.gender==="Male"?"selected":""}>Male</option><option ${p.gender==="Female"?"selected":""}>Female</option><option ${p.gender==="Transgender"?"selected":""}>Transgender</option></select></div><div><label>बर्थ पसंद</label><select class="pberth">${["No preference","Lower","Middle","Upper","Side Lower","Side Upper"].map(x=>`<option ${p.berth===x?"selected":""}>${x}</option>`).join("")}</select></div></div><div class="actions"><button class="danger" onclick="this.closest('.passenger').remove()">हटाएँ</button></div>`;
+ $('passengers').appendChild(wrap);
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function addPassenger(){if($('passengers').children.length>=6){alert("अधिकतम 6 यात्रियों की जानकारी जोड़ सकते हैं।");return;}passengerHTML();}
+function getPassengers(){return [...$('passengers').querySelectorAll('.passenger')].map(x=>({name:x.querySelector('.pname').value.trim(),age:x.querySelector('.page').value,gender:x.querySelector('.pgender').value,berth:x.querySelector('.pberth').value}));}
+function savePassengers(){const p=getPassengers();if(p.some(x=>!x.name||!x.age)){alert("हर यात्री का नाम और उम्र भरें।");return;}localStorage.setItem('tfa_passengers',JSON.stringify(p));alert("यात्रियों की जानकारी इस डिवाइस में सेव हो गई।");}
+function loadPassengers(){let p=[];try{p=JSON.parse(localStorage.getItem('tfa_passengers')||'[]')}catch{}$('passengers').innerHTML='';(p.length?p:[{}]).forEach(passengerHTML);}
+function saveTrip(){const t={from:$('from').value,to:$('to').value,date:$('date').value,train:$('train').value,cls:$('class').value,quota:$('quota').value};localStorage.setItem('tfa_trip',JSON.stringify(t));alert("यात्रा की जानकारी सेव हो गई।");}
+function loadTrip(){let t={};try{t=JSON.parse(localStorage.getItem('tfa_trip')||'{}')}catch{}$('from').value=t.from||'';$('to').value=t.to||'';$('date').value=t.date||'';$('train').value=t.train||'';$('class').value=t.cls||'3A';$('quota').value=t.quota||'Tatkal';}
+function makeSummary(){let t={from:$('from').value,to:$('to').value,date:$('date').value,train:$('train').value,cls:$('class').value,quota:$('quota').value};let p=getPassengers();$('summary').value=`यात्रा: ${t.from} → ${t.to}\nतारीख: ${t.date}\nट्रेन: ${t.train}\nक्लास: ${t.cls} | ${t.quota}\n\nयात्री:\n`+p.map((x,i)=>`${i+1}. ${x.name}, उम्र ${x.age}, ${x.gender}, बर्थ: ${x.berth}`).join('\n')+`\n\nIRCTC पर जानकारी जाँचकर स्वयं बुकिंग पूरी करें।`;}
+async function copySummary(){if(!$('summary').value)makeSummary();try{await navigator.clipboard.writeText($('summary').value);alert("सारांश कॉपी हो गया।")}catch{ $('summary').select();alert("टेक्स्ट चुन लिया है—Copy दबाएँ।")}}
+function startTimer(){if(countInterval)clearInterval(countInterval);const d=$('bookDate').value;if(!d){alert("बुकिंग तारीख चुनें।");return;}const h=Number($('tatkalType').value);const target=new Date(d+'T'+String(h).padStart(2,'0')+':00:00');function tick(){let diff=target-new Date();if(diff<=0){$('timer').textContent=diff< -60000?"समय निकल चुका है":"बुकिंग समय हो गया";clearInterval(countInterval);return;}let hh=Math.floor(diff/3600000),mm=Math.floor(diff%3600000/60000),ss=Math.floor(diff%60000/1000);$('timer').textContent=[hh,mm,ss].map(n=>String(n).padStart(2,'0')).join(':');}tick();countInterval=setInterval(tick,1000);}
+loadPassengers();loadTrip();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
